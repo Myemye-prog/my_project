@@ -1,0 +1,81 @@
+print("=================================")
+print("EMPLOYEE MANAGEMENT SYSTEM")
+print("=================================")
+
+# Login Section
+
+correct_username = "admin"
+correct_password = "1234"
+
+username = input("Enter Username: ")
+password = input("Enter Password: ")
+
+if username == correct_username and password == correct_password:
+
+    print("\nLogin Successful")
+
+    employee_name = input("\nEnter Employee Name: ")
+    employee_id = input("Enter Employee ID: ")
+
+    attendance_days = 0
+
+    while True:
+
+        print("\n========== MENU ==========")
+        print("1. Mark Attendance")
+        print("2. View Attendance")
+        print("3. Calculate Salary")
+        print("4. Employee Details")
+        print("5. Exit")
+
+        choice = input("Enter Choice: ")
+
+        # Mark Attendance
+        if choice == "1":
+
+            status = input("Present or Absent (P/A): ")
+
+            if status == "P" or status == "p":
+                attendance_days += 1
+                print("Attendance Marked Successfully")
+
+            else:
+                print("Marked Absent")
+
+        # View Attendance
+        elif choice == "2":
+
+            print("\nAttendance Report")
+            print("Total Present Days:", attendance_days)
+
+        # Salary Calculation
+        elif choice == "3":
+
+            salary_per_day = int(input("Enter Salary Per Day: "))
+
+            total_salary = attendance_days * salary_per_day
+
+            print("\nSalary Calculation")
+            print("Present Days:", attendance_days)
+            print("Total Salary:", total_salary)
+
+        # Employee Details
+        elif choice == "4":
+
+            print("\nEmployee Information")
+            print("Employee Name:", employee_name)
+            print("Employee ID:", employee_id)
+            print("Attendance Days:", attendance_days)
+
+        # Exit
+        elif choice == "5":
+
+            print("\nThank You")
+            print("System Closed")
+            break
+
+        else:
+            print("Invalid Choice")
+
+else:
+    print("Invalid Username or Password")
