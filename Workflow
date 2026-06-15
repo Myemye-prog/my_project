@@ -1,0 +1,50 @@
+START
+│
+├── Print Title
+│
+├── Get Username
+├── Get Password
+│
+└── IF login is correct
+    │
+    ├── Print "Login Successful"
+    ├── Get Employee Name
+    ├── Get Employee ID
+    ├── attendance_days = 0
+    │
+    └── WHILE True
+        │
+        ├── Show Menu
+        ├── Get Choice
+        │
+        ├── IF choice == "1"
+        │   │
+        │   ├── Get Attendance Status
+        │   │
+        │   ├── IF status == "P"
+        │   │   ├── attendance_days += 1
+        │   │   └── Print Success
+        │   │
+        │   └── ELSE
+        │       └── Print Absent
+        │
+        ├── ELIF choice == "2"
+        │   └── Show Attendance
+        │
+        ├── ELIF choice == "3"
+        │   ├── Get Salary Per Day
+        │   ├── Calculate Salary
+        │   └── Show Salary
+        │
+        ├── ELIF choice == "4"
+        │   └── Show Employee Details
+        │
+        ├── ELIF choice == "5"
+        │   ├── Print Thank You
+        │   └── BREAK
+        │
+        └── ELSE
+            └── Invalid Choice
+│
+└── ELSE (Login Failed)
+    └── Invalid Username or Password
