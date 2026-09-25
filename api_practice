@@ -1,0 +1,142 @@
+# Install
+pip install yt-dlp
+
+# Run examples
+python big_yt_downloader.py
+
+
+import yt_dlp
+import os
+from typing import Optional
+
+
+class YouTubeDownloader:
+    """Big & configurable YouTube downloader"""
+
+    def __init__(self):
+        self.default_options = {
+            "quiet": False,
+            "no_warnings": False,
+            "merge_output_format": "mp4",
+            "retries": 10,
+            "fragment_retries": 10,
+            "http_chunk_size": 10 * 1024 * 1024,  # 10 MB chunks
+        }
+
+    # ==================== PRESETS ====================
+
+    def get_preset(self, preset: str = "high"):
+        """Get configuration for different presets"""
+        presets = {
+            "low": {
+                "format": "worstvideo[ext=mp4]+bestaudio[ext=m4a]/worst",
+                "outtmpl": "%(title)s_low.%(ext)s",
+                "max_filesize": 50 * 1024 * 1024,  # 50 MB
+            },
+            "medium": {
+                "format": "bestvideo[height<=480][ext=mp4]+bestaudio[ext=m4a]/best[height<=480][ext=mp4]",
+                "outtmpl": "%(title)s_medium.%(ext)s",
+            },
+            "high": {
+                "format": "bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]",
+                "outtmpl": "%(title)s.%(ext)s",
+            },
+            "audio_only": {
+                "format": "bestaudio/best",
+                "outtmpl": "%(title)s_audio.%(ext)s",
+                "postprocessors": [{
+                    "key": "FFmpegExtractAudio",
+                    "preferredcodec": "mp3",
+                    "preferredquality": "192",
+                }],
+            },
+            "highest_quality": {
+                "format": "bestvideo+bestaudio/best",
+                "outtmpl": "%(title)s_highest.%(ext)s",
+            },
+            "360p": {
+                "format": "bestvideo[height=360][ext=mp4]+bestaudio[ext=m4a]/bestvideo[height=360][ext=mp4]",
+                "outtmpl": "%(title)s_360p.%(ext)s",
+            },
+            "720p": {
+                "format": "bestvideo[height<=720][ext=mp4]+bestaudio[ext=m4a]/best[height<=720][ext=mp4]",
+                "outtmpl": "%(title)s_720p.%(ext)s",
+            },
+            "1080p": {
+                "format": "bestvideo[height<=1080][ext=mp4]+bestaudio[ext=m4a]/best[height<=1080][ext=mp4]",
+                "outtmpl": "%(title)s_1080p.%(ext)s",
+            },
+        }
+        return presets.get(preset, presets["high"])
+
+    # ==================== MAIN DOWNLOAD ====================
+
+    def download(
+        self,
+        url: str,
+        preset: str = "high",
+        output_path: str = ".",
+        filename: Optional[str] = None,
+        cookies_file: Optional[str] = None,
+        headers: Optional[dict] = None,
+        subtitle_lang: Optional[str] = None,
+        add_description: bool = False
+    ):
+        """Download with full configuration"""
+        options = self.default_options.copy()
+        options.update(self.get_preset(preset))
+
+        if cookies_file and os.path.exists(cookies_file):
+            options["cookiefile"] = cookies_file
+
+        if headers:
+            options["headers"] = headers
+
+        if subtitle_lang:
+            options["writesubtitles"] = True
+            options["subtitleslangs"] = [subtitle_lang]
+            options["writeautomaticsub"] = True
+
+        if add_description:
+            options["writeinfojson"] = True
+
+        if filename:
+            options["outtmpl"] = f"{output_path}/{filename}.%(ext)s"
+
+        os.makedirs(output_path, exist_ok=True)
+
+        with yt_dlp.YoutubeDL(options) as ydl:
+            info = ydl.extract_info(url, download=True)
+            print(f"✅ SUCCESS: {info.get('title', 'Downloaded')}")
+            print(f"   File: {info.get('title', '')}.{info.get('ext', 'mp4')}")
+            return info
+
+
+# ==================== USAGE EXAMPLE ====================
+
+if __name__ == "__main__":
+    downloader = YouTubeDownloader()
+
+    # Example 1: High quality
+    downloader.download("https://www.youtube.com/watch?v=dQw4w9wgxcq", preset="high")
+
+    # Example 2: 1080p only
+    downloader.download("https://www.youtube.com/watch?v=dQw4w9wgxcq", preset="1080p")
+
+    # Example 3: Audio only (MP3)
+    downloader.download("https://www.youtube.com/watch?v=dQw4w9wgxcq", preset="audio_only")
+
+    # Example 4: Medium quality + subtitles in English
+    downloader.download(
+        "https://www.youtube.com/watch?v=dQw4w9wgxcq",
+        preset="medium",
+        subtitle_lang="en"
+    )
+
+    # Example 5: Custom filename + specific path
+    downloader.download(
+        "https://www.youtube.com/watch?v=dQw4w9wgxcq",
+        preset="high",
+        output_path="./videos",
+        filename="my_favourite_video"
+    )
